@@ -1,0 +1,75 @@
+services:
+  gyb:
+    image: awbn/gyb:latest
+    container_name: gyb-initial
+    environment:
+      PUID: "${PUID:?Run Compose with bash ./compose.sh}"
+      PGID: "${PGID:?Run Compose with bash ./compose.sh}"
+      TZ: Europe/London
+      EMAIL: me@gmail.com
+    volumes:
+      - ./data:/config
+      - ./data/gyb_paced.py:/app/src/gyb.py:ro
+    mem_limit: 2g
+    restart: "no"
+
+  notmuch:
+    image: alpine:latest
+    container_name: notmuch-indexer
+    environment:
+      PUID: "${PUID:?Run Compose with bash ./compose.sh}"
+      PGID: "${PGID:?Run Compose with bash ./compose.sh}"
+      HOME: /config
+      NOTMUCH_CONFIG: /config/.notmuch-config
+    volumes:
+      - ./data:/config
+    entrypoint: >
+      /bin/sh -c '
+      apk add --no-cache notmuch su-exec sqlite python3 aerc w3m chafa poppler-utils file &&
+      addgroup -g "$$PGID" mailuser 2>/dev/null || true &&
+      adduser -D -u "$$PUID" -G mailuser -h /config mailuser 2>/dev/null || true &&
+      tail -f /dev/null'
+    restart: unless-stopped
+
+    # volumes:
+    #   - ./data:/config
+    #   - ./mail-archive:/backup
+    # mem_limit: 2g
+    # restart: "no"
+    # profiles: ["backup"]
+
+  # recoll-indexer:
+  #   build:
+  #     context: ./recoll
+  #   container_name: recoll-indexer
+  #   user: "${PUID}:${PGID}"
+  #   network_mode: none          # Air-gapped: zero outbound packets possible
+  #   cap_drop:
+  #     - ALL
+  #   security_opt:
+  #     - no-new-privileges:true
+  #   volumes:
+  #     - ./mail-archive:/archive:ro      # Read-only so Recoll can never alter emails
+  #     - ./recoll-index:/index           # Put this on an SSD/NVMe path if possible
+  #   command: ["recollindex", "-c", "/index"]
+  #   mem_limit: 2g
+  #   profiles: ["index"]
+
+  # recoll-webui:
+  #   build:
+  #     context: ./recoll
+  #   container_name: recoll-webui
+  #   user: "${PUID}:${PGID}"
+  #   cap_drop:
+  #     - ALL
+  #   security_opt:
+  #     - no-new-privileges:true
+  #   ports:
+  #     # Bind to 127.0.0.1 (for SSH tunnel) or your Tailscale/WireGuard IP (e.g., 100.x.y.z:8080:8080)
+  #     - "127.0.0.1:8080:8080"
+  #   volumes:
+  #     - ./mail-archive:/archive:ro      # Read-only emails
+  #     - ./recoll-index:/index:ro        # Read-only search index
+  #   command: ["python3", "/opt/recollwebui/webui-standalone.py", "-a", "0.0.0.0", "-p", "8080", "-c", "/index"]
+  #   mem_limit: 512m
+  #   restart: unless-stopped

@@ -1,0 +1,16 @@
+[database]
+path=/config/data
+
+[user]
+name=Ubuntu
+primary_email=shreyanspatel@gmail.com
+
+[new]
+tags=unread;inbox;
+ignore=msg-db.sqlite;
+
+[search]
+exclude_tags=deleted;spam;
+
+[maildir]
+synchronize_flags=true

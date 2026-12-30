@@ -1,0 +1,5 @@
+data/data
+data/.local
+*.log
+*.zst
+*.7z
