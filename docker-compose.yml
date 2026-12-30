@@ -1,6 +1,6 @@
 services:
   gyb:
-    image: awbn/gyb:latest
+    image: awbn/gyb:1.97
     container_name: gyb-initial
     environment:
       PUID: "${PUID:?Run Compose with bash ./compose.sh}"

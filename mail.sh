@@ -13,7 +13,7 @@ case "${1:-}" in
     ;;
   sync)
     echo "1. Running incremental GYB backup..."
-    bash ./compose.sh run --rm gyb
+    bash ./compose.sh run --rm gyb /app/gyb --action backup --local-folder /config/data
     echo "2. Indexing new emails with notmuch..."
     docker exec -u "$UID_GID" -e HOME=/config notmuch-indexer notmuch new
     echo "3. Syncing Gmail labels..."

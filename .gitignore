@@ -1,5 +1,20 @@
+# Data
 data/data
 data/.local
+
+# GYB OAuth credentials
+data/oauth2service.json
+data/*.cfg
+
+# Logs
 *.log
+
+# Compression
 *.zst
 *.7z
+
+# Generated
+/data/.last-run
+/data/client_secrets.json
+/data/lastcheck.txt
+/data/shreyanspatel@gmail.com.cfg
